@@ -38,7 +38,7 @@ If you want to run the code in your own computer check [_**local installation**_
 
 - [Save transcriptions and captions in different formats](#save-transcripts-to-different-formats): TXT, VTT, SRT, TSV and JSON.
 
-- Choose between [open-source](https://github.com/openai/whisper) models or [API](https://openai.com/blog/introducing-chatgpt-and-whisper-apis#whisper-api).
+- Choose between [open-source](https://github.com/openai/whisper) models or [API](https://developers.openai.com/api/docs/guides/speech-to-text).
 
 - [AudioToText CLI](#using-audiototext-cli) for [local usage](#local-installation).
 
@@ -306,7 +306,11 @@ With audio-only files you will need to enable a visualization in _Audio -> Visua
 
 If you have a powerful computer with GPU hardware acceleration, you can run the [_notebook_](AudioToText.ipynb) or [_CLI_](#using-audiototext-cli) in your local machine.
 
-You can also use them locally without a powerful GPU using [API](https://platform.openai.com/account/api-keys), as it always runs in the cloud.
+You can also use them locally without a powerful GPU using [API](https://platform.openai.com/account/api-keys), as the transcription always runs in the cloud.
+
+The API uses [`gpt-transcribe`](https://developers.openai.com/api/docs/models/gpt-transcribe), as OpenAI [shuts down](https://developers.openai.com/api/docs/deprecations) `whisper-1` and its translations to English on February 26, 2027.
+`gpt-transcribe` only returns text, so the timestamps of the captions are calculated in your computer aligning the text with the audio using the small `base` model of Whisper, which is fast even without a GPU.
+The `Translate to English` task translates the transcription with [`gpt-6-luna`](https://developers.openai.com/api/docs/models/gpt-6-luna), using the same API key.
 
 CPU execution is also available, but it is much slower and the [Colab](<(https://colab.research.google.com/github/Carleslc/AudioToText/blob/master/AudioToText.ipynb)>) version or API is recommended if you do not have a decent GPU.
 You might, however, try to use the smaller models (`tiny`, `base`, `small`) on your CPU.
@@ -374,8 +378,7 @@ optional arguments:
                         True (default): More coherence, but may repeat text. False: Less repetitions, but may have less coherence
   --split_audio SPLIT_AUDIO
                         split audio in chunks of at most this duration in minutes when using an open-source model, cutting on silences, to reduce memory usage with long audios (default: 30, set 0 to disable audio splitting)
-  --api_key API_KEY     if set with your OpenAI API Key (https://platform.openai.com/account/api-keys), the OpenAI API is used, which can improve the inference speed substantially, but it has an associated cost, see API pricing: https://developers.openai.com/api/docs/pricing for Whisper Transcription model. API model is large (whisper-1, ignores --model).
-                        API model is large-v2 (ignores --model)
+  --api_key API_KEY     if set with your OpenAI API Key (https://platform.openai.com/account/api-keys), the OpenAI API is used, which can improve the inference speed substantially, but it has an associated cost, see API pricing: https://developers.openai.com/api/docs/pricing for the GPT-Transcribe model. API model is gpt-transcribe (ignores --model), and --task translate also uses gpt-6-luna
   --output_formats OUTPUT_FORMATS, --output_format OUTPUT_FORMATS
                         desired result formats (default: txt,vtt,srt,tsv,json)
   --output_dir OUTPUT_DIR
